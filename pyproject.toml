@@ -1,0 +1,71 @@
+[project]
+name = "podpack-altcha"
+version = "0.1.0"
+description = "Proof-of-work bot defence for podpack sites, installed as an app"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENCE"]
+requires-python = ">=3.12"
+keywords = ["flask", "plugins", "web", "altcha", "captcha", "spam"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Web Environment",
+    "Framework :: Flask",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
+    "Topic :: Security",
+]
+# altcha does the cryptography and nothing else: MIT, zero dependencies of its
+# own, and no network call -- verification happens in this process (see
+# README.md). wtforms is here because this app ships the form field consuming
+# apps add to their own forms, and wtforms is what a field is.
+dependencies = [
+    "altcha>=2.5",
+    "flask>=3.0",
+    "wtforms>=3.0",
+]
+
+[[project.authors]]
+name = "Steve Holden"
+email = "steve@holdenweb.com"
+
+[build-system]
+requires = ["uv_build>=0.8.4,<0.9.0"]
+build-backend = "uv_build"
+
+# The distribution is `podpack-altcha`, the import name `podpack_altcha`, and
+# the app answers to `altcha` -- its blueprint's name, which keys
+# [apps.altcha], [site.mounts] and the directories on disk. Three spellings of
+# one thing, as podpack-notes' pyproject explains at more length.
+[tool.uv.build-backend]
+module-name = "podpack_altcha"
+
+# podpack is deliberately absent from `dependencies`: a real dependency's
+# [tool.uv.sources] entry travels with the distribution, so a site whose own
+# podpack source differs could never lock. An app is loaded *by* podpack, so
+# podpack is present by construction wherever this app runs. See
+# writing-an-app.md rule 1.
+[dependency-groups]
+dev = [
+    "podpack",
+    "pytest>=8.0",
+    "mypy>=1.11",
+    # Not a dependency of the shipped code, which imports only wtforms: this
+    # is what `test_fields.py` drives, because the claim being tested is that
+    # flask-wtf's `hidden_tag()` places this app's widget inside somebody
+    # else's unmodified template. It arrives transitively through podpack's
+    # flask-security anyway; named here so the test says what it needs.
+    "flask-wtf>=1.2.1",
+]
+
+[tool.uv.sources]
+podpack = { git = "https://github.com/holdenweb/podpack.git" }
+
+[tool.mypy]
+files = ["src", "tests"]
+ignore_missing_imports = true

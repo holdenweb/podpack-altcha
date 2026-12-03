@@ -1,0 +1,37 @@
+{#- The widget, and the one piece of markup this app owns.
+
+    Included two ways, deliberately rendering the same element either way:
+
+      * by `AltchaWidget`, so flask-security's own templates place it inside
+        their forms through `hidden_tag()`;
+      * directly, by any template that wants it on a form of its own --
+
+          {% include "altcha/widget.html" ignore missing %}
+
+        where `ignore missing` is what makes the coupling loose: a site without
+        this app installed has no such template, so the include does nothing
+        and needs no `is defined` guard around it (plan §4).
+
+    A site overrides this markup by shadowing `templates/altcha/widget.html`,
+    because the search order is site -> app -> podpack defaults (ADR-0005).
+
+    `altcha` is the guard, put here by the app's context processor. It is None
+    when the app is not installed, which the direct include cannot reach -- no
+    app, no template -- but `AltchaWidget` checks anyway, since a form could
+    import the field from this distribution without the site listing the app.
+-#}
+{%- if altcha %}
+<altcha-widget
+  challenge="{{ url_for('altcha.challenge') }}"
+  name="{{ altcha.field_name }}"
+  auto="{{ altcha.auto }}"
+></altcha-widget>
+{#- The vendored asset, from this app's own static folder, so that a visitor
+    to a login form makes no request to a CDN. `type="module"` because the
+    distributed file is an ES module; the widget builds its SHA-256 worker from
+    a URL it makes itself, so a site with a Content-Security-Policy needs
+    `worker-src 'self' blob: data:` or the solve fails silently in the console.
+    `blob:` is what was observed in the browser; the bundle carries a `data:`
+    worker path too, and neither is worth finding out about in production. -#}
+<script type="module" src="{{ url_for('altcha.static', filename='altcha.min.js') }}"></script>
+{%- endif %}
