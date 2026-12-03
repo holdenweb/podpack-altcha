@@ -1,6 +1,6 @@
 [project]
 name = "podpack-altcha"
-version = "0.1.0"
+version = "0.1.1"
 description = "Proof-of-work bot defence for podpack sites, installed as an app"
 readme = "README.md"
 license = "MIT"
