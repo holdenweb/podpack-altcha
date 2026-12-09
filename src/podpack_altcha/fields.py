@@ -78,9 +78,12 @@ class AltchaField(Field):
         guard = current_app.extensions.get("altcha")
         if guard is None:
             current_app.logger.warning(
-                "an AltchaField is on a form but podpack-altcha is not "
-                "installed on this site: the field accepted a submission "
-                "without checking it. Add podpack_altcha to [site] apps."
+                "an AltchaField is on a form but podpack_altcha is not in "
+                "this site's [site] apps: the field accepted a submission "
+                "without checking it. The import needs only the "
+                "distribution, which is why a form can carry the field with "
+                "nothing to arm it; the check needs the app. Add "
+                "podpack_altcha to [site] apps."
             )
             return
         if not guard.passed({guard.field_name: self.data}):
