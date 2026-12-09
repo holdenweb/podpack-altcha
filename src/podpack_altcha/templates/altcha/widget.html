@@ -8,16 +8,17 @@
 
           {% include "altcha/widget.html" ignore missing %}
 
-        where `ignore missing` is what makes the coupling loose: a site without
-        this app installed has no such template, so the include does nothing
-        and needs no `is defined` guard around it (plan §4).
+        where `ignore missing` is what makes the coupling loose: a site that
+        has not named this app in `[site] apps` has no such template, so the
+        include does nothing and needs no `is defined` guard around it
+        (plan §4).
 
     A site overrides this markup by shadowing `templates/altcha/widget.html`,
     because the search order is site -> app -> podpack defaults (ADR-0005).
 
     `altcha` is the guard, put here by the app's context processor. It is None
-    when the app is not installed, which the direct include cannot reach -- no
-    app, no template -- but `AltchaWidget` checks anyway, since a form could
+    when the app is not among the site's `[site] apps`, which the direct
+    include cannot reach -- no app, no template -- but `AltchaWidget` checks anyway, since a form could
     import the field from this distribution without the site listing the app.
 -#}
 {%- if altcha %}

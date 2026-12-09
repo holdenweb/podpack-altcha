@@ -101,11 +101,12 @@ def test_the_solution_is_spent_by_validating_once(app: Flask) -> None:
         assert ProtectedForm(meta={"csrf": False}).validate() is False
 
 
-def test_an_uninstalled_app_makes_the_field_a_no_op(app: Flask) -> None:
+def test_an_app_missing_from_the_apps_list_makes_the_field_a_no_op(app: Flask) -> None:
     """ADR-0041's degradation, applied to the field.
 
     podpack has no way for an app to declare that it needs another, so a form
-    importing this field from a site that has not installed the app has to do
+    importing this field from a site that has not named the app in `[site]
+    apps` has to do
     something. It accepts, and says so in the log: refusing every submission
     would turn a misconfiguration into an outage of the form, and the
     realistic version of this -- installed without its secret -- is caught at

@@ -9,9 +9,12 @@ wraps them in a hidden div. So a widget that subclasses `HiddenInput` and
 emits a custom element is placed inside the form by their own unmodified
 template, and there is nothing to maintain across their upgrades.
 
-Both halves are no-ops when this app is not installed, for the reason
-ADR-0041 gives: podpack has no way for an app to declare that it needs
-another, so the degradation is the app's own job.
+Both halves are no-ops when the site has not named `podpack_altcha` in its
+`[site] apps`. That is a different condition from the distribution being
+importable, and the two move independently: this module can be imported by a
+form while nothing has registered the extension behind it. The degradation is
+the app's own job for the reason ADR-0041 gives -- podpack has no way for an
+app to declare that it needs another.
 """
 
 from typing import Any
@@ -37,9 +40,10 @@ class AltchaWidget(HiddenInput):
 
     def __call__(self, field: Field, **kwargs: Any) -> Markup:
         if current_app.extensions.get("altcha") is None:
-            # The app is not installed, so there is no challenge endpoint to
-            # point at and no asset to load. Render nothing rather than markup
-            # that cannot work.
+            # Nothing registered the extension, so this app is not among the
+            # site's `[site] apps`: there is no challenge endpoint to point at
+            # and no asset to load. Render nothing rather than markup that
+            # cannot work.
             return Markup("")
         return Markup(render_template("altcha/widget.html"))
 
@@ -69,11 +73,12 @@ class AltchaField(Field):
         before anything a consuming form added and cannot be left out by one
         that passes its own `validators=`.
 
-        An uninstalled app accepts, with a warning. It is the only honest
-        answer: the field cannot verify what nothing can verify, and refusing
-        every submission would turn a misconfiguration into an outage of the
-        form. The realistic version of this -- the app installed without its
-        secret -- is caught at boot instead, by `needs_secrets`.
+        An app missing from `[site] apps` accepts, with a warning. It is the
+        only honest answer: the field cannot verify what nothing can verify,
+        and refusing every submission would turn a misconfiguration into an
+        outage of the form. The realistic version of this -- the app named
+        there but with no secret -- is caught at boot instead, by
+        `needs_secrets`.
         """
         guard = current_app.extensions.get("altcha")
         if guard is None:

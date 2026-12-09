@@ -65,8 +65,8 @@ class Guard:
 
     Built once in `_init` and left in `app.extensions["altcha"]`, which is
     where a consuming app looks it up -- by name, with `.get`, so that an app
-    whose site has not installed this one degrades instead of failing to
-    import. podpack has no way for an app to declare that it needs another
+    whose site has not named this one in `[site] apps` degrades instead of
+    failing to import. podpack has no way for an app to declare that it needs another
     (ADR-0041), and this is the shape that decision leaves.
     """
 
